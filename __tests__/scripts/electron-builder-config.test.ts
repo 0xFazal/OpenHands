@@ -68,7 +68,7 @@ function resolveRuntimeImports(appDir: string) {
     [
       "--input-type=module",
       "-e",
-      'await import("sirv"); await import("httpxy");',
+      'await import("sirv"); await import("httpxy"); const { parse } = await import("smol-toml"); if (parse("system-certs = false")["system-certs"] !== false) throw new Error("TOML parser failed");',
     ],
     { cwd: appDir, stdio: "pipe" },
   );

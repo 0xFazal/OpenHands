@@ -57,6 +57,7 @@ import { spawnSync } from "node:child_process";
 import { isExternalBrowsableUrl, isLoopbackAppUrl } from "./lib/window-url-policy.mjs";
 import { resolveBundledRuntimeDir } from "./lib/bundled-runtime-dir.mjs";
 import { formatStartupFailureSummary } from "./lib/startup-failure-summary.mjs";
+import { configureDesktopUvEnvironment } from "./lib/uv-environment.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -763,6 +764,7 @@ app.whenReady().then(async () => {
 
   injectBundledUv();
   injectBundledNode();
+  configureDesktopUvEnvironment(process.env);
 
   // Registered before the window loads so the renderer's first paint can
   // already reach the bridge (MARSOHS-1429). Independent of the agent-server

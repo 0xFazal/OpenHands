@@ -15,8 +15,8 @@
  *   app at Resources/app/node_modules/.
  *
  *   Almost none of those packages are imported at desktop runtime — main.mjs
- *   and the launcher (dev-with-automation.mjs) use only Node built-ins. The
- *   exception is the two child-process servers: static-server.mjs imports
+ *   and the launcher (dev-with-automation.mjs) mostly use Node built-ins.
+ *   The main process uses smol-toml; static-server.mjs imports
  *   `sirv` and ingress.mjs (via proxy-utils.mjs) imports `httpxy`. Node
  *   resolves those bare specifiers by walking UP from the script's own path,
  *   so an app tested from dist-electron/ inside a repo checkout accidentally
@@ -76,6 +76,7 @@ const isUniversal = ELECTRON_ARCH === "universal";
 
 // npm packages imported at runtime by code that isn't bundled through Vite
 // (main.mjs itself, and the child-process scripts it spawns):
+//   electron/lib/uv-environment.mjs → smol-toml
 //   scripts/static-server.mjs  → sirv
 //   scripts/proxy-utils.mjs    → httpxy   (imported by ingress.mjs)
 //   scripts/tunnel-client.mjs  → ws       (imported directly by main.mjs,
@@ -89,7 +90,13 @@ const isUniversal = ELECTRON_ARCH === "universal";
 // service in the installed app with ERR_MODULE_NOT_FOUND (invisible under
 // Finder, where stdout goes to /dev/null) and the splash times out waiting
 // for port 8000.
-const RUNTIME_PACKAGES = ["sirv", "httpxy", "ws", "@openhands/extensions"];
+const RUNTIME_PACKAGES = [
+  "sirv",
+  "httpxy",
+  "ws",
+  "@openhands/extensions",
+  "smol-toml",
+];
 
 const repoRoot = dirname(fileURLToPath(import.meta.url));
 
